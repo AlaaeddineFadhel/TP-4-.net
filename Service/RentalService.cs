@@ -10,8 +10,7 @@ public class RentalService
     private readonly IGenericRepository<Rental> _rentals;
     private readonly IGenericRepository<Movie> _movies;
     
-    private readonly ApplicationDBContext _db1;
-    private readonly RentalDBContext _db2;
+    
     public RentalService(IGenericRepository<Rental> rentals, IGenericRepository<Movie> movies)
     {
         _rentals = rentals;
