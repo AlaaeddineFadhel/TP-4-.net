@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MongoDB.Driver.Linq;
+using TP1.Data;
 using TP1.Models;
 
 namespace TP1.Controllers;
@@ -11,10 +13,12 @@ public class GenreController : Controller
 
     public async Task<ActionResult> Index()
     {
-        return View(await _context.Genres.AsNoTracking().ToListAsync());
+        var genres = await EntityFrameworkQueryableExtensions
+            .ToListAsync(_context.Genres.AsNoTracking());
+        return View(genres);
     }
     [HttpGet]
-    public ActionResult Create()
+    public IActionResult Create()
     {
         return View();
     }

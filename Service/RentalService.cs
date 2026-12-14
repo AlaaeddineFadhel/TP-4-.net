@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TP1.Data;
 using TP1.Models;
 
 namespace TP1.Service;

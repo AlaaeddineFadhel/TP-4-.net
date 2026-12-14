@@ -576,3 +576,7 @@
 /run/media/alaa-eddine-fadhel/disk/INSAT/GL3/Labs and projects/dotNET/TP1/obj/Debug/net10.0/TP1.MvcApplicationPartsAssemblyInfo.cs
 /run/media/alaa-eddine-fadhel/disk/INSAT/GL3/Labs and projects/dotNET/TP1/obj/Debug/net10.0/TP1.sourcelink.json
 /run/media/alaa-eddine-fadhel/disk/INSAT/GL3/Labs and projects/dotNET/TP1/bin/Debug/net10.0/Data/Seed/genres.json
+/run/media/alaa-eddine-fadhel/disk/INSAT/GL3/Labs and projects/dotNET/TP1/bin/Debug/net10.0/Microsoft.OpenApi.dll
+/run/media/alaa-eddine-fadhel/disk/INSAT/GL3/Labs and projects/dotNET/TP1/bin/Debug/net10.0/Swashbuckle.AspNetCore.Swagger.dll
+/run/media/alaa-eddine-fadhel/disk/INSAT/GL3/Labs and projects/dotNET/TP1/bin/Debug/net10.0/Swashbuckle.AspNetCore.SwaggerGen.dll
+/run/media/alaa-eddine-fadhel/disk/INSAT/GL3/Labs and projects/dotNET/TP1/bin/Debug/net10.0/Swashbuckle.AspNetCore.SwaggerUI.dll

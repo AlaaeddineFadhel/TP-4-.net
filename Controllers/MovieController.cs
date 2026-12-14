@@ -1,7 +1,9 @@
 using System.Collections;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using TP1.Data;
 using TP1.Models;
 using TP1.Service;
 using TP1.VM;
@@ -233,7 +235,7 @@ public class MovieController : Controller
 
         // Tags is filled manually from TagsInput, so don't validate the bound value
         ModelState.Remove(nameof(Review.Tags));
-
+        
         if (!ModelState.IsValid)
         {
             TempData["Error"] = "Erreur d'ajout de Review";

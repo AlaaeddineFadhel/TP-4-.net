@@ -1,0 +1,14 @@
+using System.Linq.Expressions;
+
+namespace TP1.Repositories;
+
+public interface IGenericRepository<T> where T : class
+{
+    public abstract Task<List<T>> GetAllAsync();
+    public abstract Task<T?> GetByIdAsync(int id);
+    public abstract Task<List<T>?> FindAsync(Expression<Func<T, bool>> predicate);
+    public abstract Task AddAsync(T entity);
+    public abstract void Update(T entity);
+    public abstract void Delete(T entity);
+    public Task<int> SaveAsync(T entity);
+}

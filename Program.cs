@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-
+using TP1.Data;
 using TP1.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +20,9 @@ builder.Services.AddDbContext<RentalDBContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("DefaultConnection2")));
 builder.Services.AddControllersWithViews();
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer(); // découvre les endpoints
+builder.Services.AddSwaggerGen();   
 
 var app = builder.Build();
 
@@ -29,6 +32,11 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
+}
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();    // expose le JSON : /swagger/v1/swagger.json
+    app.UseSwaggerUI();  // expose l'UI : /swagger
 }
 
 app.UseHttpsRedirection();

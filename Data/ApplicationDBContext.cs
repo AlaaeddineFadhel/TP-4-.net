@@ -2,8 +2,10 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualBasic.CompilerServices;
+using TP1.Models;
 
-namespace TP1.Models;
+namespace TP1.Data;
+
 
 public class ApplicationDBContext : DbContext
 {
