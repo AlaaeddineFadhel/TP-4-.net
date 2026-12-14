@@ -5,14 +5,15 @@ using TP1.Repositories;
 
 namespace TP1.Service;
 
-public class RentalService
+public class RentalService : IRentalService
 {
-    private readonly IGenericRepository<Rental> _rentals;
-    private readonly IGenericRepository<Movie> _movies;
+    private readonly IGenericRepository<Rental,RentalDBContext> _rentals;
+    private readonly IGenericRepository<Movie,ApplicationDBContext> _movies;
     
     
-    public RentalService(IGenericRepository<Rental> rentals, IGenericRepository<Movie> movies)
+    public RentalService(IGenericRepository<Rental,RentalDBContext> rentals, IGenericRepository<Movie,ApplicationDBContext> movies)
     {
+        
         _rentals = rentals;
         _movies= movies;
         

@@ -3,11 +3,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace TP1.Repositories;
 
-public class GenericRepository<T> : IGenericRepository<T> where T : class
+public class GenericRepository<T,TContext> : IGenericRepository<T,TContext> where T : class where TContext : DbContext
 {
-    private readonly DbContext _context;
+    private readonly TContext _context;
     private readonly DbSet<T> _set;
-    public GenericRepository(DbContext context)
+    public GenericRepository(TContext context)
     {
         _context = context;
         _set = context.Set<T>();

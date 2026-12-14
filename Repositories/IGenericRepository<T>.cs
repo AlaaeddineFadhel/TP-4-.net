@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace TP1.Repositories;
 
-public interface IGenericRepository<T> where T : class
+public interface IGenericRepository<T,TContext> where T  : class where TContext : DbContext
 {
     public DbContext GetDBContext();
     public abstract Task<List<T>> GetAllAsync();

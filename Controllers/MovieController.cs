@@ -17,12 +17,14 @@ public class MovieController : Controller
     private readonly ApplicationDBContext _db;
     private readonly RentalDBContext _rentalDB;
     private readonly ReviewDBContext _reviewDB;
+    private readonly IRentalService _rentalService;
 
-    public MovieController(ApplicationDBContext db , RentalDBContext rentalDB,ReviewDBContext reviewDB)
+    public MovieController(ApplicationDBContext db , RentalDBContext rentalDB,ReviewDBContext reviewDB,IRentalService rentalService)
     {
         _db = db;
         _rentalDB = rentalDB;
         _reviewDB = reviewDB;
+        _rentalService = rentalService;
     }
 
 
@@ -199,8 +201,8 @@ public class MovieController : Controller
 
 
         }
-        RentalService renService = new RentalService(_db,_rentalDB);
-        await renService.add_rental(movie);
+        
+        await _rentalService.add_rental(movie);
         TempData["Success"] = "Location effectuée avec succès !";
         return  RedirectToAction(nameof(Details), new { id });
 
