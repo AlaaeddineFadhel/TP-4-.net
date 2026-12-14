@@ -13,6 +13,11 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
         _set = context.Set<T>();
         
     }
+
+    public DbContext GetDBContext()
+    {
+        return _context;
+    }
     public async Task<List<T>> GetAllAsync() => await _set.AsNoTracking().ToListAsync();
 
     public async  Task<T?> GetByIdAsync(int id) 
@@ -29,5 +34,5 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     public void  Update(T entity) => _set.Update(entity);
 
     public void Delete(T entity)=> _set.Remove(entity);
-    public async Task<int> SaveAsync(T entity) => await _context.SaveChangesAsync();
+    public async Task<int> SaveAsync() => await _context.SaveChangesAsync();
 }

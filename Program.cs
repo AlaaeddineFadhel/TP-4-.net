@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TP1.Data;
 using TP1.Models;
+using TP1.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ApplicationDBContext>(options =>
@@ -19,6 +20,8 @@ builder.Services.AddDbContext<ReviewDBContext>(options =>
 builder.Services.AddDbContext<RentalDBContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("DefaultConnection2")));
+builder.Services.AddScoped(typeof(IGenericRepository<>),
+    typeof(GenericRepository<>));
 builder.Services.AddControllersWithViews();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer(); // découvre les endpoints

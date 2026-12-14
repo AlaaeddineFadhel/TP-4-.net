@@ -1,23 +1,27 @@
 using Microsoft.EntityFrameworkCore;
 using TP1.Data;
 using TP1.Models;
+using TP1.Repositories;
 
 namespace TP1.Service;
 
 public class RentalService
 {
-    public readonly ApplicationDBContext _db1;
-    public readonly RentalDBContext _db2;
-    public RentalService(ApplicationDBContext db1, RentalDBContext db2)
+    private readonly IGenericRepository<Rental> _rentals;
+    private readonly IGenericRepository<Movie> _movies;
+    
+    private readonly ApplicationDBContext _db1;
+    private readonly RentalDBContext _db2;
+    public RentalService(IGenericRepository<Rental> rentals, IGenericRepository<Movie> movies)
     {
-        _db1 = db1;
-        _db2 = db2;
+        _rentals = rentals;
+        _movies= movies;
         
     }
     public async Task add_rental(Movie movie)
     {
         await using var transaction =
-            await _db1.Database.BeginTransactionAsync();
+            await _movies.GetDBContext().Database.BeginTransactionAsync();
 
         try
         {
@@ -38,12 +42,12 @@ public class RentalService
 
             // 4. Create rental
             rental.RentedAt = DateTime.UtcNow;
-            _db1.Update(movie);
-            _db2.Rentals.Add(rental);
+            await _movies.AddAsync(movie);
+            await _rentals.AddAsync(rental);
 
             // 5. Save both contexts
-            await _db1.SaveChangesAsync();
-            await _db2.SaveChangesAsync();
+            await _movies.SaveAsync();
+            await _rentals.SaveAsync();
 
             // 6. Commit transaction
             await transaction.CommitAsync();
