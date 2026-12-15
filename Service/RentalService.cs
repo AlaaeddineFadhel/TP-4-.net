@@ -8,10 +8,10 @@ namespace TP1.Service;
 public class RentalService : IRentalService
 {
     private readonly IGenericRepository<Rental,RentalDBContext> _rentals;
-    private readonly IGenericRepository<Movie,ApplicationDBContext> _movies;
+    private readonly IMovieRepository _movies;
     
     
-    public RentalService(IGenericRepository<Rental,RentalDBContext> rentals, IGenericRepository<Movie,ApplicationDBContext> movies)
+    public RentalService(IGenericRepository<Rental,RentalDBContext> rentals, IMovieRepository movies)
     {
         
         _rentals = rentals;
@@ -42,7 +42,7 @@ public class RentalService : IRentalService
 
             // 4. Create rental
             rental.RentedAt = DateTime.UtcNow;
-            await _movies.AddAsync(movie);
+            _movies.Update(movie);
             await _rentals.AddAsync(rental);
 
             // 5. Save both contexts

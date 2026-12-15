@@ -13,11 +13,9 @@ public class GenericRepository<T,TContext> : IGenericRepository<T,TContext> wher
         _set = context.Set<T>();
         
     }
-
-    public DbContext GetDBContext()
-    {
-        return _context;
-    }
+    public TContext GetDBContext() => _context;
+    public DbSet<T> GetSet() => _set;
+    
     public async Task<List<T>> GetAllAsync() => await _set.AsNoTracking().ToListAsync();
 
     public async  Task<T?> GetByIdAsync(int id) 
@@ -25,7 +23,7 @@ public class GenericRepository<T,TContext> : IGenericRepository<T,TContext> wher
         => await _set.AsNoTracking().FirstOrDefaultAsync(t => EF.Property<int>(t,"id") == id); 
    
 
-    public async Task<List<T>?> FindAsync(Expression<Func<T, bool>> predicate)
+    public async Task<List<T>> FindAsync(Expression<Func<T, bool>> predicate)
     => await _set.AsNoTracking()
         .Where(predicate).ToListAsync();
 

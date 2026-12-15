@@ -23,7 +23,11 @@ builder.Services.AddDbContext<RentalDBContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection2")));
 builder.Services.AddScoped(typeof(IGenericRepository<,>),
     typeof(GenericRepository<,>));
+
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IRentalService, RentalService>();
+
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer(); // découvre les endpoints
