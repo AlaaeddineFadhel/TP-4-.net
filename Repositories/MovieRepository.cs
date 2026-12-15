@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using TP1.Data;
 using TP1.Models;
@@ -9,7 +10,26 @@ public class MovieRepository : GenericRepository<Movie,ApplicationDBContext>, IM
 
      public MovieRepository(ApplicationDBContext context) : base(context){}
 
-     public Task<List<Movie>> GetAvailableAsync()  => FindAsync(mv => mv.IsAvailable);
-     public Task<List<Movie>> GetByGenreAsync(Genre genre)
-     => GetSet().AsNoTracking().Include(m => m.Genre).Where(mv => mv.Genre.Id == genre.Id).ToListAsync();
+     public async Task<List<Movie>> GetAvailableAsync()  =>await  FindAsync(mv => mv.IsAvailable);
+     public async Task<List<Movie>> GetByGenreAsync(Genre genre)
+     => await GetSet().AsNoTracking().Include(m => m.Genre).Where(mv => mv.Genre.Id == genre.Id).ToListAsync();
+     public async Task<List<Movie>> GetAvailablePagedAsync(
+          Genre genre, int pageNumber, int pageSize, Expression<Func<Movie, bool>> filter)
+          =>await  GetSet().AsNoTracking()
+               .Include(m => m.Genre)
+               .Where(m => m.IsAvailable && m.GenreId == genre.Id)
+               .Where(filter)
+               .OrderBy(m => m.Name)
+               .Skip((pageNumber - 1) * pageSize)
+               .Take(pageSize)
+               .ToListAsync();
+
+     public async Task<List<Movie>> GetByGenreIdAsync(int genreId)
+          =>await  GetSet().AsNoTracking().Where(m => m.GenreId == genreId).ToListAsync();
+
+     public async  Task<List<Movie>> GetOrderedAsync()
+          =>await GetSet().AsNoTracking()
+               .Include(m => m.Genre)
+               .OrderBy(m => m.Name).ThenBy(m => m.Genre.Name)
+               .ToListAsync();
 }

@@ -4,26 +4,21 @@ using TP1.Models;
 using TP1.Repositories;
 
 namespace TP1.Service;
-
 public class MovieService : IMovieService
 {
     private readonly IMovieRepository _repo;
-    public MovieService(IMovieRepository repo)
+    public MovieService(IMovieRepository repo) => _repo = repo;
+
+    public Task<List<Movie>> ListByGenreAsync(Genre genre) => _repo.GetByGenreAsync(genre);
+
+    public Task<List<Movie>> ListAvailableAsync(Genre genre, int pageNumber, int pageSize,
+        Expression<Func<Movie, bool>> filter)
     {
-        _repo = repo;
+        if (pageNumber < 1) pageNumber = 1;
+        return _repo.GetAvailablePagedAsync(genre, pageNumber, pageSize, filter);
     }
-    public async Task<List<Movie>> ListByGenreAsync(Genre genre)
-    =>await _repo.GetByGenreAsync(genre);
 
-    public Task<List<Movie>> ListAvailableMovieIdAsync(Genre genre, int pageNumber, int pageSize, Expression<Func<Movie, bool>> filter)
-    => _repo.GetSet().Include(mv=>mv.Genre).Where(mv=>mv.IsAvailable).Where(mv=>mv.Genre ==genre).Where(filter).Skip((pageNumber - 1) * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
+    public Task<List<Movie>> ListByGenreIdAsync(int genreId) => _repo.GetByGenreIdAsync(genreId);
 
-    public async Task<List<Movie>> ListByGenreIdAsync(int genreId) => await _repo.GetSet().Where(mv => mv.GenreId == genreId).AsNoTracking().ToListAsync();
-
-    public  async Task<List<Movie>> ListOrdreCroissantAsync() =>await  _repo.GetSet()
-        .Include(m => m.Genre)
-        .OrderBy(mv => mv.Name).ThenBy(mv=>mv.Genre.Name)
-        .AsNoTracking().ToListAsync();
-
-
+    public Task<List<Movie>> ListOrdreCroissantAsync() => _repo.GetOrderedAsync();
 }
