@@ -5,8 +5,8 @@ namespace TP1.Repositories;
 
 public interface IGenericRepository<T,TContext> where T  : class where TContext : DbContext
 {
+    public IQueryable<T> Query();
     public abstract TContext GetDBContext();
-    public abstract DbSet<T> GetSet();
     public abstract Task<List<T>> GetAllAsync();
     public abstract Task<T?> GetByIdAsync(int id);
     public abstract Task<List<T>> FindAsync(Expression<Func<T, bool>> predicate);

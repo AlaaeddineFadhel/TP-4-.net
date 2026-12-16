@@ -15,16 +15,18 @@ using X.PagedList.Extensions;
 public class MovieController : Controller
 {
     private readonly ApplicationDBContext _db;
-    private readonly RentalDBContext _rentalDB;
+    private readonly IMovieService _movieService;
+    
     private readonly ReviewDBContext _reviewDB;
     private readonly IRentalService _rentalService;
 
-    public MovieController(ApplicationDBContext db , RentalDBContext rentalDB,ReviewDBContext reviewDB,IRentalService rentalService)
+    public MovieController(ApplicationDBContext db ,ReviewDBContext reviewDB,IRentalService rentalService,IMovieService movieService)
     {
         _db = db;
-        _rentalDB = rentalDB;
+        
         _reviewDB = reviewDB;
         _rentalService = rentalService;
+        _movieService = movieService;
     }
 
 

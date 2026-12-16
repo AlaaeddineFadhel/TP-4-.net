@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "ktzspyJkiHw=",
+  "dgSpecHash": "RLHGNAs1sRA=",
   "success": true,
   "projectFilePath": "/run/media/alaa-eddine-fadhel/disk/INSAT/GL3/Labs and projects/dotNET/TP1/TP1.csproj",
   "expectedPackageFiles": [
@@ -156,7 +156,7 @@
     {
       "code": "NU1901",
       "level": "Warning",
-      "message": "Le package 'NuGet.Packaging' 6.12.1 présente une vulnérabilité de gravité faible connue, https://github.com/advisories/GHSA-g4vj-cjjj-v7hg.",
+      "message": "Package 'NuGet.Packaging' 6.12.1 has a known low severity vulnerability, https://github.com/advisories/GHSA-g4vj-cjjj-v7hg",
       "projectPath": "/run/media/alaa-eddine-fadhel/disk/INSAT/GL3/Labs and projects/dotNET/TP1/TP1.csproj",
       "warningLevel": 1,
       "filePath": "/run/media/alaa-eddine-fadhel/disk/INSAT/GL3/Labs and projects/dotNET/TP1/TP1.csproj",
@@ -168,7 +168,7 @@
     {
       "code": "NU1901",
       "level": "Warning",
-      "message": "Le package 'NuGet.Protocol' 6.12.1 présente une vulnérabilité de gravité faible connue, https://github.com/advisories/GHSA-g4vj-cjjj-v7hg.",
+      "message": "Package 'NuGet.Protocol' 6.12.1 has a known low severity vulnerability, https://github.com/advisories/GHSA-g4vj-cjjj-v7hg",
       "projectPath": "/run/media/alaa-eddine-fadhel/disk/INSAT/GL3/Labs and projects/dotNET/TP1/TP1.csproj",
       "warningLevel": 1,
       "filePath": "/run/media/alaa-eddine-fadhel/disk/INSAT/GL3/Labs and projects/dotNET/TP1/TP1.csproj",
