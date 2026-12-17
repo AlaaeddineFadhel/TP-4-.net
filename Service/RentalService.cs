@@ -89,5 +89,10 @@ public class RentalService : IRentalService
         }).ToList();
     }
 
+    public async  Task<List<Movie>> GetNeverRentedMoviesAsync()
+    {
+        List<int> ids = await _rentals.Query().GroupBy(m => m.MovieId).Select(g => g.Key).ToListAsync();
+        return await _movies.Query().Except(_movies.Query().Where(m => ids.Contains(m.Id))).ToListAsync();
 
+    }
 }
