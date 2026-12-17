@@ -27,7 +27,8 @@ builder.Services.AddScoped(typeof(IGenericRepository<,>),
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IRentalService, RentalService>();
 builder.Services.AddScoped<IMovieService, MovieService>();
-
+builder.Services.AddScoped<IGenreService, GenreService>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddControllers();

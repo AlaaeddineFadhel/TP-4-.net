@@ -9,6 +9,7 @@ namespace TP1.Controllers;
 public class CustomerController : Controller
 {
     private readonly RentalDBContext _context;
+    
 
     public CustomerController(RentalDBContext context)
     {

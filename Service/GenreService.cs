@@ -17,13 +17,13 @@ public class GenreService : IGenreService
     }
 
     public async Task<List<GenreCountVM>> GetMovieCountByGenreAsync()
-        => await _repo.Query()
+        => await _repo.Query().Include(m=>m.Movies)
             .SelectMany(g => g.Movies.DefaultIfEmpty(), (g, m) => new { Genre = g, Movie = m })
             .GroupBy(x => x.Genre)
             .Select(grp => new GenreCountVM
             {
-                genre = grp.Key,                              // Genre entity
-                number = grp.Count(x => x.Movie != null)      // 0 when the genre has no films
+                genre = grp.Key,                             
+                number = grp.Count(x => x.Movie != null)      
             })
             .OrderByDescending(x => x.number)
             .ToListAsync();
