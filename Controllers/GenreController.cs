@@ -3,18 +3,24 @@ using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver.Linq;
 using TP1.Data;
 using TP1.Models;
+using TP1.Service;
 
 namespace TP1.Controllers;
 
 public class GenreController : Controller
 {
-    private readonly ApplicationDBContext _context;  
-    public GenreController(ApplicationDBContext context) => _context = context;
+    
+    private readonly IGenreService _genreService;
+    public GenreController(IGenreService genreService)
+    {
+        
+        _genreService = genreService;
+    }
+    
 
     public async Task<ActionResult> Index()
     {
-        var genres = await EntityFrameworkQueryableExtensions
-            .ToListAsync(_context.Genres.AsNoTracking());
+        var genres = await _genreService.GetAllGenresAsync();
         return View(genres);
     }
     [HttpGet]
@@ -27,8 +33,7 @@ public class GenreController : Controller
     public async Task<IActionResult> Create([Bind("Name")] Genre genre)
     {
         if (!ModelState.IsValid) return View(genre);
-        _context.Genres.Add(genre);
-        await _context.SaveChangesAsync();
+        await _genreService.AddGenreAsync(genre);
         return RedirectToAction(nameof(Index));
     }
 }

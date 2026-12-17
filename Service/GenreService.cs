@@ -16,6 +16,14 @@ public class GenreService : IGenreService
         _repo = repo;
     }
 
+    public async Task<List<Genre>> GetAllGenresAsync() => await _repo.GetAllAsync();
+
+    public async Task AddGenreAsync(Genre genre)
+    {
+        await _repo.AddAsync(genre);
+        await _repo.SaveAsync();
+    }
+
     public async Task<List<GenreCountVM>> GetMovieCountByGenreAsync()
         => await _repo.Query().Include(m=>m.Movies)
             .SelectMany(g => g.Movies.DefaultIfEmpty(), (g, m) => new { Genre = g, Movie = m })
