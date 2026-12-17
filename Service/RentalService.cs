@@ -95,4 +95,6 @@ public class RentalService : IRentalService
         return await _movies.Query().Except(_movies.Query().Where(m => ids.Contains(m.Id))).ToListAsync();
 
     }
+
+    
 }
