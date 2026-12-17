@@ -58,4 +58,9 @@ public class RentalService : IRentalService
             throw;
         }
     }
+
+
+    public async Task<List<Rental>> GetLastRentalsAsync(int customerId, int n)
+        => await _rentals.Query().Where(r => r.CustomerId == customerId).OrderByDescending(r => r.RentedAt).Take(n).ToListAsync();
+
 }
