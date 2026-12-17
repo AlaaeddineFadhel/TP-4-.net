@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using TP1.Data;
+
 using TP1.Models;
 using TP1.Repositories;
+using TP1.VM;
 
 namespace TP1.Service;
 
@@ -62,5 +63,31 @@ public class RentalService : IRentalService
 
     public async Task<List<Rental>> GetLastRentalsAsync(int customerId, int n)
         => await _rentals.Query().Where(r => r.CustomerId == customerId).OrderByDescending(r => r.RentedAt).Take(n).ToListAsync();
+
+    public async Task<List<FilmRentedCountVM>> GetMostRentedMoviesAsync(int top)
+    {
+        // 1. Group, count, sort, and limit in SQL
+        var counts = await _rentals.Query()
+            .GroupBy(r => r.MovieId)
+            .Select(g => new { MovieId = g.Key, Count = g.Count() })
+            .OrderByDescending(x => x.Count)
+            .ThenBy(x => x.MovieId)          // deterministic order on ties
+            .Take(top)
+            .ToListAsync();
+
+        // 2. Load only the needed movies in one query
+        var ids = counts.Select(c => c.MovieId).ToList();
+        var movies = await _movies.Query()
+            .Where(m => ids.Contains(m.Id))
+            .ToDictionaryAsync(m => m.Id);
+
+        // 3. Combine in memory
+        return counts.Select(c => new FilmRentedCountVM
+        {
+            movie = movies[c.MovieId],
+            filmCount = c.Count
+        }).ToList();
+    }
+
 
 }
