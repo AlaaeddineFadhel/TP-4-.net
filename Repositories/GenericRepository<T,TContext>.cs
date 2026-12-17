@@ -23,9 +23,17 @@ public class GenericRepository<T,TContext> : IGenericRepository<T,TContext> wher
         => await _set.AsNoTracking().FirstOrDefaultAsync(t => EF.Property<int>(t,"id") == id); 
    
 
-    public async Task<List<T>> FindAsync(Expression<Func<T, bool>> predicate)
-    => await _set.AsNoTracking()
-        .Where(predicate).ToListAsync();
+    public async Task<List<T>> FindAsync(
+        Expression<Func<T, bool>> predicate,
+        Expression<Func<T, object>>? navigationProperties = null)
+    {
+        IQueryable<T> query = _set.AsNoTracking();
+
+        if (navigationProperties != null)
+            query = query.Include(navigationProperties);
+
+        return await query.Where(predicate).ToListAsync();
+    }
 
     public  async Task  AddAsync(T entity) => await _set.AddAsync(entity);
     

@@ -3,43 +3,42 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 using TP1.Models;
+using TP1.Service;
 
 namespace TP1.Controllers;
 
 public class CustomerController : Controller
 {
-    private readonly RentalDBContext _context;
+    
+    private readonly ICustomerService _customerService;
     
 
-    public CustomerController(RentalDBContext context)
+    public CustomerController(ICustomerService customerService)
     {
-        _context = context;
+        
+        _customerService = customerService;
     }
 
     // GET
     public async Task<IActionResult> Index()
     {
-        var customers = await _context.Customers
-            .AsNoTracking()
-            .Include(c => c.MembershipType)
-            .OrderBy(c => c.Name)
-            .ToListAsync();
+        var customers = await _customerService.GetAllCustomersAsync();
 
         return View(customers);
     }
-    public IActionResult Create()
-    {
-        LoadMemberships();
+    public async Task<IActionResult> Create()
+    { 
+        await LoadMemberships();
         return View();
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create(Customer c)
+    public async Task<IActionResult> Create(Customer c)
     {
         if (!ModelState.IsValid)
         {
-            LoadMemberships();
+            await LoadMemberships();
             ViewBag.Errors = ModelState.Values
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
@@ -47,17 +46,14 @@ public class CustomerController : Controller
             return View(c);
         }
 
-        _context.Customers.Add(c);
-        _context.SaveChanges();
+        await _customerService.AddCustomerAsync(c);
         return RedirectToAction(nameof(Index));
     }
 
-    private void LoadMemberships()
+    private async Task LoadMemberships()
     {
-        ViewBag.Memberships = _context.MembershipTypes
-            .AsNoTracking()
-            .Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() })
-            .ToList();
+        var items = await _customerService.loadAllMemberships();
+        ViewBag.Memberships = items.Select(m=>new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
     }
 
 }

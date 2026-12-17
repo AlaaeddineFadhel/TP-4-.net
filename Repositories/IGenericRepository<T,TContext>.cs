@@ -9,7 +9,7 @@ public interface IGenericRepository<T,TContext> where T  : class where TContext 
     public abstract TContext GetDBContext();
     public abstract Task<List<T>> GetAllAsync();
     public abstract Task<T?> GetByIdAsync(int id);
-    public abstract Task<List<T>> FindAsync(Expression<Func<T, bool>> predicate);
+    public abstract Task<List<T>> FindAsync(Expression<Func<T, bool>> predicate,Expression<Func<T, object>>? navigationProperties = null);
     public abstract Task AddAsync(T entity);
     public abstract void Update(T entity);
     public abstract void Delete(T entity);
