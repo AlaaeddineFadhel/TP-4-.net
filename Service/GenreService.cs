@@ -1,0 +1,30 @@
+
+using Microsoft.EntityFrameworkCore;
+using TP1.Data;
+using TP1.Models;
+using TP1.Repositories;
+using TP1.VM;
+
+namespace TP1.Service;
+
+public class GenreService : IGenreService
+{
+    private readonly IGenericRepository<Genre, ApplicationDBContext> _repo;
+    public GenreService(IGenericRepository<Genre, ApplicationDBContext> repo)
+    { 
+        _repo = repo;
+    }
+
+    public async Task<List<GenreCountVM>> GetMovieCountByGenreAsync()
+        => await _repo.Query()
+            .SelectMany(g => g.Movies.DefaultIfEmpty(), (g, m) => new { Genre = g, Movie = m })
+            .GroupBy(x => x.Genre)
+            .Select(grp => new GenreCountVM
+            {
+                genre = grp.Key,                              // Genre entity
+                number = grp.Count(x => x.Movie != null)      // 0 when the genre has no films
+            })
+            .OrderByDescending(x => x.number)
+            .ToListAsync();
+
+}
