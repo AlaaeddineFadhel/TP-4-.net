@@ -1,5 +1,6 @@
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using TP1.Data;
 using TP1.Models;
 using TP1.Repositories;
@@ -27,4 +28,6 @@ public class GenreService : IGenreService
             .OrderByDescending(x => x.number)
             .ToListAsync();
 
+    public async Task<bool> CanDeleteGenreAsync(int genreId)
+        => await _repo.Query().AnyAsync(g => g.Id == genreId && !g.Movies.Any());
 }
