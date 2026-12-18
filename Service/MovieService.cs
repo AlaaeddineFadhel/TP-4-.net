@@ -10,7 +10,7 @@ public class MovieService : IMovieService
 {
     private readonly IMovieRepository _repo;
     public MovieService(IMovieRepository repo) => _repo = repo;
-
+    public async Task<Movie?> GetMovieAsync(int id) => await _repo.Query().Include(m => m.Genre).Where(m => m.Id == id).FirstOrDefaultAsync();
     public async Task<List<Movie>> ListByGenreAsync(Genre genre) => await _repo.GetByGenreAsync(genre);
 
     public async Task<List<Movie>> ListAvailableAsync(Genre genre, int pageNumber, int pageSize,
@@ -19,6 +19,8 @@ public class MovieService : IMovieService
         if (pageNumber < 0) pageNumber = 0;
         return await _repo.GetAvailablePagedAsync(genre, pageNumber, pageSize, filter);
     }
+    public async Task<List<Movie>> GetMoviesPagedAsync(int pageNumber, int pageSize)
+        => await _repo.Query().Include(m => m.Genre).Skip((pageNumber ) * pageSize).Take(pageSize).ToListAsync();
 
     public async Task<List<Movie>> ListByGenreIdAsync(int genreId) => await _repo.GetByGenreIdAsync(genreId);
 
@@ -53,5 +55,22 @@ public class MovieService : IMovieService
     }
     public async Task<int> CountAvailableAsync(Genre genre)
         => await _repo.Query().CountAsync(m => m.IsAvailable && m.GenreId == genre.Id);
+
+    public async  Task UpdateMovieAsync(Movie movie)
+    {
+        _repo.Update(movie);
+        await  _repo.SaveAsync();
+    }
+    public async Task RemoveMovieAsync(Movie movie)
+    {
+        _repo.Delete(movie);
+        await  _repo.SaveAsync();
+    }
+
+    public async  Task AddMovieAsync(Movie movie)
+    {
+        await _repo.AddAsync(movie);
+        await _repo.SaveAsync();
+    }
 }
     

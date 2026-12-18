@@ -7,24 +7,24 @@ using TP1.Data;
 using TP1.Models;
 using TP1.Service;
 using TP1.VM;
-using X.PagedList;
+
 namespace TP1.Controllers;
-using X.PagedList;
-using X.PagedList.Extensions;
+
 
 public class MovieController : Controller
 {
-    private readonly ApplicationDBContext _db;
-    private readonly IMovieService _movieService;
     
-    private readonly ReviewDBContext _reviewDB;
+    private readonly IMovieService _movieService;
+    private readonly IGenreService _genreService;
+    private readonly IReviewService _reviewService;
     private readonly IRentalService _rentalService;
 
-    public MovieController(ApplicationDBContext db ,ReviewDBContext reviewDB,IRentalService rentalService,IMovieService movieService)
+    public MovieController( IReviewService reviewService,IRentalService rentalService,IMovieService movieService,IGenreService genreService)
     {
-        _db = db;
         
-        _reviewDB = reviewDB;
+        _genreService = genreService;
+        _reviewService = reviewService;
+        
         _rentalService = rentalService;
         _movieService = movieService;
     }
@@ -48,15 +48,10 @@ public class MovieController : Controller
 
         int pageSize = 5;
         
-        
-        var movies = _db.Movies
-            .Include(m => m.Genre)
-            .AsNoTracking()
-            .OrderBy(m => m.Id)
-            .ToPagedList(page + 1, pageSize);
+        var movies = await _movieService.GetMoviesPagedAsync(page, pageSize);
 
-        ViewBag.Page = movies.PageNumber - 1;
-        ViewBag.PageCount = movies.PageCount;
+        ViewBag.Page = page;
+        ViewBag.PageCount = pageSize;
 
         return View(movies);
     }
@@ -64,13 +59,8 @@ public class MovieController : Controller
     [Route("/movies/{id:int}")]
     public async Task<IActionResult> Details(int id)
     {
-        Movie? movie = await _db.Movies
-            .AsNoTracking()
-            .Include(m => m.Genre)
-            .FirstOrDefaultAsync(m => m.Id == id);
-        List<Review> movieReviews = await _reviewDB.Reviews
-            .Where(r => r.MovieId == id)
-            .ToListAsync();
+        Movie? movie = await  _movieService.GetMovieAsync(id);
+        List<Review> movieReviews = await _reviewService.GetByMovieIdAsync(id);
         MovieDetailsVM transmitted = new MovieDetailsVM
         {
             movie = movie,
@@ -89,7 +79,7 @@ public class MovieController : Controller
     public async Task<IActionResult> Create()
     {
         ViewBag.Genres = new SelectList(
-            await _db.Genres.ToListAsync(),
+            await _genreService.GetAllGenresAsync(),
             "Id",
             "Name"
         );
@@ -105,7 +95,7 @@ public class MovieController : Controller
         if (!ModelState.IsValid)
         {
             ViewBag.Genres = new SelectList(
-                await _db.Genres.ToListAsync(),
+                await _genreService.GetAllGenresAsync(),
                 "Id",
                 "Name"
             );
@@ -113,8 +103,7 @@ public class MovieController : Controller
             return View(movie);
         }
 
-        _db.Movies.Add(movie);
-        await _db.SaveChangesAsync();
+        await _movieService.AddMovieAsync(movie);
 
         return RedirectToAction(nameof(Index));
     }
@@ -123,15 +112,19 @@ public class MovieController : Controller
     [HttpGet("/movies/edit/{id:int}")]
     public async Task<IActionResult> Edit(int id)
     {
-        Movie movie = await _db.Movies.FindAsync(id);
+        Movie? movie = await _movieService.GetMovieAsync(id);
+        
+        if(movie == null)
+            return RedirectToAction(nameof(Index));
+        
         ViewBag.Genres = new SelectList(
-            await _db.Genres.ToListAsync(),
+            await _genreService.GetAllGenresAsync(),
             "Id",
             "Name"
         );
 
-        if (movie == null)
-            return RedirectToAction(nameof(Index));
+        
+            
         return View(movie);
     }
 
@@ -139,7 +132,7 @@ public class MovieController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Movie movie)
     {
-        Movie oldMovie = _db.Movies.Find(id);
+        Movie? oldMovie = await _movieService.GetMovieAsync(id);
         if (oldMovie == null)
         {
             return RedirectToAction(nameof(Index));
@@ -150,8 +143,7 @@ public class MovieController : Controller
         oldMovie.Name = movie.Name;
         oldMovie.GenreId = movie.GenreId;
         oldMovie.Genre = movie.Genre;
-        _db.Movies.Update(oldMovie);
-        await _db.SaveChangesAsync();
+        await _movieService.UpdateMovieAsync(oldMovie);
         return RedirectToAction(nameof(Index));
 
     }
@@ -159,7 +151,7 @@ public class MovieController : Controller
     [HttpGet("/movies/delete/{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        Movie movie = await _db.Movies.FindAsync(id);
+        Movie? movie = await _movieService.GetMovieAsync(id);
         if (movie == null)
         {
             return RedirectToAction(nameof(Index));
@@ -177,13 +169,12 @@ public class MovieController : Controller
         if (!confirm)
             return RedirectToAction(nameof(Index));
 
-        var movie = await _db.Movies.FindAsync(id);
+        var movie = await _movieService.GetMovieAsync(id);
 
         if (movie == null)
             return NotFound();
 
-        _db.Movies.Remove(movie);
-        await _db.SaveChangesAsync();
+        await _movieService.RemoveMovieAsync(movie);
 
         return RedirectToAction(nameof(Index));
     }
@@ -192,7 +183,7 @@ public class MovieController : Controller
     [HttpPost("/movies/rent/{id:int}")]
     public async Task<IActionResult> Rent(int id)
     {
-        Movie? movie = await _db.Movies.FirstOrDefaultAsync(m => m.Id == id);
+        Movie? movie = await _movieService.GetMovieAsync(id);
         if (movie == null)
 
             return RedirectToAction(nameof(Index));
@@ -217,24 +208,23 @@ public class MovieController : Controller
 
 
     [HttpGet("/movies/rate/{id:int}")]
-    public IActionResult Rate(int id)
+    public async Task<IActionResult> Rate(int id)
     {
-        var movie = _db.Movies.FirstOrDefault(m => m.Id == id);
+        var movie =await _movieService.GetMovieAsync(id);
 
         if (movie == null)
             return NotFound();
 
-        var review = new Review
+        
+        return View(new Review
         {
             MovieId = movie.Id
-        };
-
-        return View(review);
+        });
     }
 
     [AutoValidateAntiforgeryToken]
     [HttpPost("/movies/rate/{id:int}")]
-    public IActionResult Rate(int id,[Bind(nameof(Review.Rating), nameof(Review.Comment), nameof(Review.Spoiler))] Review review, string? TagsInput)
+    public async Task<IActionResult> Rate(int id,[Bind(nameof(Review.Rating), nameof(Review.Comment), nameof(Review.Spoiler))] Review review, string? TagsInput)
     {
         review.MovieId = id;
 
@@ -251,9 +241,7 @@ public class MovieController : Controller
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .ToList();
 
-        _reviewDB.Reviews.Add(review);
-        _reviewDB.SaveChanges();
-
+        await _reviewService.AddReviewAsync(review);
         TempData["Success"] = "Review Ajouté Avec succés !";
         return RedirectToAction(nameof(Details), new { id });
     }

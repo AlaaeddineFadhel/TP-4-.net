@@ -16,7 +16,7 @@ public class MovieRepository : GenericRepository<Movie, ApplicationDBContext>, I
 
      public async Task<List<Movie>> GetByGenreAsync(Genre genre)
           => await Query().Include(m => m.Genre).Where(mv => mv.Genre.Id == genre.Id).ToListAsync();
-
+     
      public async Task<List<Movie>> GetAvailablePagedAsync(
           Genre genre, int pageNumber, int pageSize, Expression<Func<Movie, bool>> filter)
      {
