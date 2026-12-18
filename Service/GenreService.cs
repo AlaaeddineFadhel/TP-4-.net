@@ -16,6 +16,9 @@ public class GenreService : IGenreService
         _repo = repo;
     }
 
+    public async Task<Genre?> GetGenreAsync(int genreId)
+        => await _repo.GetByIdAsync(genreId);
+
     public async Task<List<Genre>> GetAllGenresAsync() => await _repo.GetAllAsync();
 
     public async Task AddGenreAsync(Genre genre)
@@ -38,4 +41,5 @@ public class GenreService : IGenreService
 
     public async Task<bool> CanDeleteGenreAsync(int genreId)
         => await _repo.Query().AnyAsync(g => g.Id == genreId && !g.Movies.Any());
+    
 }

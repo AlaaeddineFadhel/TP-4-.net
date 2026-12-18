@@ -11,10 +11,12 @@ public class GenreController : Controller
 {
     
     private readonly IGenreService _genreService;
-    public GenreController(IGenreService genreService)
+    private readonly IMovieService _movieService;
+    public GenreController(IGenreService genreService,IMovieService movieService)
     {
         
         _genreService = genreService;
+        _movieService = movieService;
     }
     
 
@@ -22,6 +24,26 @@ public class GenreController : Controller
     {
         var genres = await _genreService.GetAllGenresAsync();
         return View(genres);
+    }
+    [Route("[controller]/[action]/{id}")]
+    public async Task<IActionResult> Details(int id, int page = 0)
+    {
+        page = Math.Max(0, page);
+        const int pageSize = 5;
+
+        Genre? genre = await _genreService.GetGenreAsync(id);
+        if (genre == null)
+            return NotFound();
+
+        int total = await _movieService.CountAvailableAsync(genre);
+        int pageCount = (int)Math.Ceiling(total / (double)pageSize);
+
+        List<Movie> movies = await _movieService.ListAvailableAsync(genre, page, pageSize, m => true);
+
+        ViewBag.GenreId = id;
+        ViewBag.Page = page;
+        ViewBag.PageCount = pageCount;
+        return View(movies);
     }
     [HttpGet]
     public IActionResult Create()

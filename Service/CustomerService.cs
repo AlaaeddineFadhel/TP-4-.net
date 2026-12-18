@@ -32,5 +32,5 @@ public class CustomerService : ICustomerService
         => await _membTypeRepo.GetAllAsync();
 
     public async Task<List<Customer>> GetAllCustomersAsync() =>
-        await _repo.Query().AsNoTracking().Include(c => c.MembershipType).ToListAsync();
+        await _repo.Query().Include(c => c.MembershipType).ToListAsync();
 }

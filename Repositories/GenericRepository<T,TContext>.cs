@@ -19,8 +19,9 @@ public class GenericRepository<T,TContext> : IGenericRepository<T,TContext> wher
     public async Task<List<T>> GetAllAsync() => await _set.AsNoTracking().ToListAsync();
 
     public async  Task<T?> GetByIdAsync(int id) 
-        // T is a generic type so we don't have in advance any information of its attributes => so EF core could import for any model its id (you must specify the type)
-        => await _set.AsNoTracking().FirstOrDefaultAsync(t => EF.Property<int>(t,"id") == id); 
+        // T is a generic type so we don't have in advance any information of its attributes => so EF core could import for any model its id (you must specify the type
+        => await _set.AsNoTracking()
+            .FirstOrDefaultAsync(t => EF.Property<int>(t, "Id") == id);
    
 
     public async Task<List<T>> FindAsync(

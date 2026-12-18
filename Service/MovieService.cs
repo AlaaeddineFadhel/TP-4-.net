@@ -16,7 +16,7 @@ public class MovieService : IMovieService
     public async Task<List<Movie>> ListAvailableAsync(Genre genre, int pageNumber, int pageSize,
         Expression<Func<Movie, bool>> filter)
     {
-        if (pageNumber < 1) pageNumber = 1;
+        if (pageNumber < 0) pageNumber = 0;
         return await _repo.GetAvailablePagedAsync(genre, pageNumber, pageSize, filter);
     }
 
@@ -49,6 +49,9 @@ public class MovieService : IMovieService
             query = query.Where(m => m.IsAvailable);
 
         return await query.ToListAsync();
+        
     }
+    public async Task<int> CountAvailableAsync(Genre genre)
+        => await _repo.Query().CountAsync(m => m.IsAvailable && m.GenreId == genre.Id);
 }
     

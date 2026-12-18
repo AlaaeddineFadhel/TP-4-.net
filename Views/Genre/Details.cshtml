@@ -1,0 +1,53 @@
+@model IEnumerable<TP1.Models.Movie>
+
+@{
+    int page = ViewBag.Page;
+    int pageCount = ViewBag.PageCount;
+    int genreId = ViewBag.GenreId;
+}
+
+<h2>Movies List</h2>
+<div>
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Plus De Détails</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>
+                    <a asp-controller="Movie" asp-action="Details" asp-route-id="@item.Id">Details</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="container-fluid">
+    @if (page > 0)
+    {
+        <a asp-controller="Genre" asp-action="Details"
+           asp-route-id="@genreId" asp-route-page="@(page - 1)"
+           class="btn btn-primary">Previous</a>
+    }
+
+    @for (int i = 0; i < pageCount; i++)
+    {
+        <a asp-controller="Genre" asp-action="Details"
+           asp-route-id="@genreId" asp-route-page="@i"
+           class="btn @(page == i ? "btn-dark" : "btn-primary")">@(i + 1)</a>
+    }
+
+    @if (page < pageCount - 1)
+    {
+        <a asp-controller="Genre" asp-action="Details"
+           asp-route-id="@genreId" asp-route-page="@(page + 1)"
+           class="btn btn-primary">Next</a>
+    }
+</div>
