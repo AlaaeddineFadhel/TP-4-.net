@@ -96,5 +96,25 @@ public class RentalService : IRentalService
 
     }
 
-    
-}
+    public async Task<List<RentalHistoryVM>> GetRentalHistoryAsync(int customerId)
+    {
+        var rentals = await _rentals.FindAsync(r => r.CustomerId == customerId);
+
+        var movieIds = rentals.Select(r => r.MovieId).Distinct().ToList();
+
+        var movies = await _movies.Query()
+            .Where(m => movieIds.Contains(m.Id))
+            .ToDictionaryAsync(m => m.Id, m => m.Name);
+
+        return rentals.Select(r => new RentalHistoryVM
+        {
+            location= r,       
+            rentedAt = r.RentedAt,
+            title = movies.TryGetValue(r.MovieId, out var name) ? name : "Unknown"
+        }).ToList();
+    }
+
+
+
+
+    }

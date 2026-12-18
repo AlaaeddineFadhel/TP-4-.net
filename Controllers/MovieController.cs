@@ -48,6 +48,7 @@ public class MovieController : Controller
 
         int pageSize = 5;
         
+        
         var movies = _db.Movies
             .Include(m => m.Genre)
             .AsNoTracking()
