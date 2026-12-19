@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver.Linq;
@@ -7,6 +8,7 @@ using TP1.Service;
 
 namespace TP1.Controllers;
 
+[Authorize]
 public class GenreController : Controller
 {
     

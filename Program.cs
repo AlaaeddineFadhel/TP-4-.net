@@ -22,9 +22,39 @@ builder.Services.AddDbContext<ReviewDBContext>(options =>
 builder.Services.AddDbContext<RentalDBContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("DefaultConnection2")));
+builder.Services.AddDbContext<AppIdentityDbContext>(options =>
+    options.UseSqlite(
+        builder.Configuration.GetConnectionString("IdentityConnection")));
 builder.Services.AddScoped(typeof(IGenericRepository<,>),
     typeof(GenericRepository<,>));
+builder.Services.AddDefaultIdentity<AppUser>()
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<AppIdentityDbContext>();
+builder.Services.Configure<IdentityOptions>(options =>
 
+{
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan =
+        TimeSpan.FromMinutes(10);
+    options.User.RequireUniqueEmail = true;
+    options.SignIn.RequireConfirmedAccount = false;
+
+});
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.LoginPath = "/Account/Login";
+    o.LogoutPath = "/Account/Logout";
+    o.AccessDeniedPath = "/Account/AccessDenied";
+    o.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+    o.SlidingExpiration = true;
+    o.Cookie.HttpOnly = true;
+    o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
+
+builder.Services.AddRazorPages();
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IRentalService, RentalService>();
 builder.Services.AddScoped<IMovieService, MovieService>();
@@ -57,10 +87,26 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+    foreach (var role in new[] { "Admin", "Client" })
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+            await roleManager.CreateAsync(new IdentityRole(role));
+    }
+}
+
+
+
+app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
 
+
+app.MapStaticAssets();
+app.MapRazorPages();  
 app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Home}/{action=Index}/{id?}")
