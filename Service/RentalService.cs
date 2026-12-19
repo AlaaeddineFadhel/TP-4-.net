@@ -56,6 +56,7 @@ public class RentalService : IRentalService
             await transaction.CommitAsync();
             return rental;
         }
+        
         catch
         {
             await transaction.RollbackAsync();

@@ -12,5 +12,8 @@ public class Movie
 
     public int? GenreId { get; set; }
     public Genre? Genre { get; set; }
+    
+    
+    [ConcurrencyCheck]
     public bool IsAvailable { get; set; } = true;
 }

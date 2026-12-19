@@ -206,9 +206,16 @@ public class MovieController : Controller
 
 
         }
-        
-        
-        await _rentalService.add_rental(movie,customer);
+
+        try
+        {
+            await _rentalService.add_rental(movie, customer);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            TempData["Error"] = "Ce film vient d'être loué par un autre client.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
         
         TempData["Success"] = "Location effectuée avec succès !";
         return  RedirectToAction(nameof(RentIndex));

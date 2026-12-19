@@ -73,6 +73,7 @@ namespace TP1.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsAvailable")
+                        .IsConcurrencyToken()
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
