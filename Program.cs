@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TP1.Data;
 using TP1.Models;
@@ -39,6 +40,7 @@ builder.Services.AddSwaggerGen();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -50,6 +52,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();    // expose le JSON : /swagger/v1/swagger.json
     app.UseSwaggerUI();  // expose l'UI : /swagger
 }
+
 
 app.UseHttpsRedirection();
 app.UseRouting();

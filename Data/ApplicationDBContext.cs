@@ -33,10 +33,10 @@ public class ApplicationDBContext : DbContext
         var action = 500;
         var scienceFiction = 502;
         modelBuilder.Entity<Movie>().HasData(
-            new Movie {  Id=16,Name = "Inception", GenreId = scienceFiction, IsAvailable = true },
-            new Movie { Id=17,Name = "Gladiator", GenreId = action, IsAvailable = true },
+            new Movie { Id = 16, Name = "Inception", GenreId = scienceFiction, IsAvailable = true },
+            new Movie { Id = 17, Name = "Gladiator", GenreId = action, IsAvailable = true },
 
-            new Movie {Id=18 ,Name = "Interstellar", GenreId = scienceFiction, IsAvailable = true });
+            new Movie { Id = 18, Name = "Interstellar", GenreId = scienceFiction, IsAvailable = true });
     }
         
     
