@@ -10,6 +10,7 @@ public class AccountController : Controller
 {
     private readonly UserManager<AppUser> _users;
     private readonly SignInManager<AppUser> _signIn;
+    
 
     public AccountController(UserManager<AppUser> users, SignInManager<AppUser> signIn)
     {
