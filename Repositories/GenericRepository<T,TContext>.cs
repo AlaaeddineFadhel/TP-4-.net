@@ -44,4 +44,6 @@ public class GenericRepository<T,TContext> : IGenericRepository<T,TContext> wher
     public async Task<int> SaveAsync() => await _context.SaveChangesAsync();
     public IQueryable<T> Query()
     => _set.AsNoTracking();
+    public IQueryable<T> TrackedQuery()
+        => _set;
 }

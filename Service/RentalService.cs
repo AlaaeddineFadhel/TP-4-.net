@@ -20,51 +20,38 @@ public class RentalService : IRentalService
         
     }
 
-    public async Task<Rental> add_rental(Movie movie, Customer customer)
+    public async Task<Rental> add_rental(Movie movieFromController, Customer customer)
     {
-        await using var transaction =
-            await _movies.GetDBContext().Database.BeginTransactionAsync();
+        await using var transaction = await _movies.GetDBContext().Database.BeginTransactionAsync();
 
         try
         {
-            // 1. Retrieve the movie
-            Rental rental = new Rental
+            // Relire le film avec CE contexte (suivi) : EF mémorise IsAvailable = true
+            var movie = await _movies.TrackedQuery().FirstOrDefaultAsync(m => m.Id == movieFromController.Id);
+            if (movie == null || !movie.IsAvailable)
+                throw new InvalidOperationException("Movie is not available.");
+
+            movie.IsAvailable = false;                 // PAS de _movies.Update(movie)
+            await _movies.SaveAsync();                 // UPDATE ... WHERE Id=5 AND IsAvailable=1
+
+            var rental = new Rental
             {
                 MovieId = movie.Id,
-                RentedAt = DateTime.UtcNow,
-                CustomerId = customer.Id
+                CustomerId = customer.Id,
+                RentedAt = DateTime.UtcNow
             };
-
-
-            // 2. Check availability
-            if (!movie.IsAvailable)
-                throw new Exception("Movie is not available.");
-
-            // 3. Update movie
-            movie.IsAvailable = false;
-
-            // 4. Create rental
-            rental.RentedAt = DateTime.UtcNow;
-            _movies.Update(movie);
             await _rentals.AddAsync(rental);
-
-            // 5. Save both contexts
-            await _movies.SaveAsync();
             await _rentals.SaveAsync();
 
-            // 6. Commit transaction
             await transaction.CommitAsync();
             return rental;
         }
-        
         catch
         {
             await transaction.RollbackAsync();
             throw;
         }
     }
-
-
 
 
     public async Task<List<Rental>> GetLastRentalsAsync(int customerId, int n)

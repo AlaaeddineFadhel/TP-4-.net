@@ -14,4 +14,5 @@ public interface IGenericRepository<T,TContext> where T  : class where TContext 
     public abstract void Update(T entity);
     public abstract void Delete(T entity);
     public abstract Task<int> SaveAsync();
+    public IQueryable<T> TrackedQuery();
 }

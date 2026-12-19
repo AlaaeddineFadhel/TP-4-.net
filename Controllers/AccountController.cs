@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TP1.Models;
+using TP1.Service;
 using TP1.VM;
 
 namespace TP1.Controllers;
@@ -10,12 +11,13 @@ public class AccountController : Controller
 {
     private readonly UserManager<AppUser> _users;
     private readonly SignInManager<AppUser> _signIn;
-    
+    private readonly ICustomerService _customers;
 
-    public AccountController(UserManager<AppUser> users, SignInManager<AppUser> signIn)
+    public AccountController(UserManager<AppUser> users, SignInManager<AppUser> signIn, ICustomerService customers)
     {
         _users = users;
         _signIn = signIn;
+        _customers = customers;
     }
 
     [HttpGet] public IActionResult Register() => View();
@@ -32,6 +34,7 @@ public class AccountController : Controller
         {
             await _users.AddToRoleAsync(user, "Customer");
             await _signIn.SignInAsync(user, isPersistent: false);
+            await _customers.GetOrCreateForUserAsync(user);
             return RedirectToAction("Index", "Home");
         }
 
