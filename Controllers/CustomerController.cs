@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using TP1.Service;
 
 namespace TP1.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class CustomerController : Controller
 {
     
