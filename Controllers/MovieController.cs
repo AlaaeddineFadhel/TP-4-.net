@@ -275,6 +275,19 @@ public class MovieController : Controller
         return  View(rentals);
     }
 
+    // MovieController
+    [Authorize]
+    [HttpGet("/Rental/Details/{id:int}")]
+    public async Task<IActionResult> RentalDetails(int id)
+    {
+        var rental = await _rentalService.GetRentalAsync(id);
+        
+        if (rental == null) return NotFound();
+        AppUser? user = await _userManager.GetUserAsync(User);
+        Customer customer =await  _customerService.GetOrCreateForUserAsync(user);
+        if(rental.CustomerId !=customer.Id) return Forbid();
+        return View(rental);
+    }
 
 
 

@@ -10,6 +10,7 @@ public interface IRentalService
     public Task<List<FilmRentedCountVM>> GetMostRentedMoviesAsync(int top);
     public Task<List<Movie>> GetNeverRentedMoviesAsync();
     public Task<List<RentalHistoryVM>> GetRentalHistoryAsync(int customerId);
+    public Task<Rental?> GetRentalAsync(int id);
     
 
 }

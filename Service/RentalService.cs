@@ -120,7 +120,8 @@ public class RentalService : IRentalService
         }).ToList();
     }
 
-
-
-
+    public async Task<Rental?> GetRentalAsync(int id)
+    {
+        return await _rentals.GetByIdAsync(id);
     }
+}
