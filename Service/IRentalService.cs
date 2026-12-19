@@ -5,7 +5,7 @@ namespace TP1.Service;
 
 public interface IRentalService
 {
-    public abstract Task add_rental(Movie movie);
+    public  Task<Rental> add_rental(Movie movie,Customer customer);
     public Task<List<Rental>> GetLastRentalsAsync(int customerId, int n);
     public Task<List<FilmRentedCountVM>> GetMostRentedMoviesAsync(int top);
     public Task<List<Movie>> GetNeverRentedMoviesAsync();

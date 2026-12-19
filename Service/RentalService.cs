@@ -19,7 +19,8 @@ public class RentalService : IRentalService
         _movies= movies;
         
     }
-    public async Task add_rental(Movie movie)
+
+    public async Task<Rental> add_rental(Movie movie, Customer customer)
     {
         await using var transaction =
             await _movies.GetDBContext().Database.BeginTransactionAsync();
@@ -31,8 +32,11 @@ public class RentalService : IRentalService
             {
                 MovieId = movie.Id,
                 RentedAt = DateTime.UtcNow,
+
+                Customer = customer,
+                CustomerId = customer.Id,
             };
-            
+
 
             // 2. Check availability
             if (!movie.IsAvailable)
@@ -52,6 +56,7 @@ public class RentalService : IRentalService
 
             // 6. Commit transaction
             await transaction.CommitAsync();
+            return rental;
         }
         catch
         {
@@ -59,6 +64,8 @@ public class RentalService : IRentalService
             throw;
         }
     }
+
+
 
 
     public async Task<List<Rental>> GetLastRentalsAsync(int customerId, int n)

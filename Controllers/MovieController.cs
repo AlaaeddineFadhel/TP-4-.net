@@ -19,8 +19,9 @@ public class MovieController : Controller
     private readonly IGenreService _genreService;
     private readonly IReviewService _reviewService;
     private readonly IRentalService _rentalService;
-
-    public MovieController( IReviewService reviewService,IRentalService rentalService,IMovieService movieService,IGenreService genreService)
+    private readonly UserManager<AppUser> _userManager;
+    private readonly ICustomerService _customerService;
+    public MovieController( IReviewService reviewService,IRentalService rentalService,IMovieService movieService,IGenreService genreService,UserManager<AppUser> userManager,ICustomerService customerService)
     {
         
         _genreService = genreService;
@@ -28,6 +29,9 @@ public class MovieController : Controller
         
         _rentalService = rentalService;
         _movieService = movieService;
+        _userManager = userManager;
+        _customerService = customerService;
+
     }
 
 
@@ -149,7 +153,7 @@ public class MovieController : Controller
         return RedirectToAction(nameof(Index));
 
     }
-
+    [Authorize(Roles="Admin")]
     [HttpGet("/movies/delete/{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -182,11 +186,14 @@ public class MovieController : Controller
         return RedirectToAction(nameof(Index));
     }
     
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     [AutoValidateAntiforgeryToken]
-    [HttpPost("/movies/rent/{id:int}")]
+    [HttpPost("/Rental/Louer/{id:int}")]
     public async Task<IActionResult> Rent(int id)
     {
+        AppUser? user = await _userManager.GetUserAsync(User);
+        Customer customer =await  _customerService.GetOrCreateForUserAsync(user);
+        
         Movie? movie = await _movieService.GetMovieAsync(id);
         if (movie == null)
 
@@ -200,7 +207,9 @@ public class MovieController : Controller
 
         }
         
-        await _rentalService.add_rental(movie);
+        
+        await _rentalService.add_rental(movie,customer);
+        
         TempData["Success"] = "Location effectuée avec succès !";
         return  RedirectToAction(nameof(Details), new { id });
 
