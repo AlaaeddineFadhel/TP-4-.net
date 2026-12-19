@@ -10,4 +10,5 @@ public interface ICustomerService
     public Task<List<MembershipType>> loadAllMemberships();
     public Task<List<Customer>> GetAllCustomersAsync();
     public Task<Customer> GetOrCreateForUserAsync(AppUser user);
+    public Task<List<Rental>> GetAllRentalsAsync(int custId);
 }

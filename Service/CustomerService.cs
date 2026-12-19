@@ -43,7 +43,8 @@ public class CustomerService : ICustomerService
         {
             UserId = user.Id,
             Name = user.UserName ?? user.Email!,
-            Email = user.Email
+            Email = user.Email,
+            MembershipTypeId = 1
         };
         
         try
@@ -51,13 +52,24 @@ public class CustomerService : ICustomerService
             await _repo.AddAsync(customer);
             await _repo.SaveAsync();
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex)
         {
-            // une autre requête a déjà créé le Customer (index unique sur UserId)
+            Console.WriteLine(ex.InnerException?.Message ?? ex.Message);
             return await _repo.Query().FirstAsync(c => c.UserId == user.Id);
         }
         return customer;
     }
 
-    
+    public async Task<List<Rental>> GetAllRentalsAsync(int CustId)
+    {
+        Customer? customer =await  _repo.Query().Include(c => c.Rentals).FirstOrDefaultAsync(c => c.Id == CustId);
+        if (customer != null)
+        {
+            return customer.Rentals.ToList();
+            
+            
+        }
+        return null;
+        
+    }
 }

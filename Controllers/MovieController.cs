@@ -211,7 +211,7 @@ public class MovieController : Controller
         await _rentalService.add_rental(movie,customer);
         
         TempData["Success"] = "Location effectuée avec succès !";
-        return  RedirectToAction(nameof(Details), new { id });
+        return  RedirectToAction(nameof(RentIndex));
 
 
 
@@ -258,6 +258,14 @@ public class MovieController : Controller
         await _reviewService.AddReviewAsync(review);
         TempData["Success"] = "Review Ajouté Avec succés !";
         return RedirectToAction(nameof(Details), new { id });
+    }
+    [HttpGet("/Rent/MesLocations")]
+    public async Task<IActionResult> RentIndex()
+    {
+        AppUser? user = await _userManager.GetUserAsync(HttpContext.User);
+        Customer customer = await _customerService.GetOrCreateForUserAsync(user);
+        List<Rental> rentals = await _customerService.GetAllRentalsAsync(customer.Id);
+        return  View(rentals);
     }
 
 

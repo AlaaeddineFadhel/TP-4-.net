@@ -32,9 +32,7 @@ public class RentalService : IRentalService
             {
                 MovieId = movie.Id,
                 RentedAt = DateTime.UtcNow,
-
-                Customer = customer,
-                CustomerId = customer.Id,
+                CustomerId = customer.Id
             };
 
 

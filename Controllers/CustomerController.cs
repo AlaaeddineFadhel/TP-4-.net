@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -13,12 +14,15 @@ public class CustomerController : Controller
 {
     
     private readonly ICustomerService _customerService;
+    private readonly UserManager<AppUser> _userManager;
+    
     
 
-    public CustomerController(ICustomerService customerService)
+    public CustomerController(ICustomerService customerService, UserManager<AppUser> userManager)
     {
         
         _customerService = customerService;
+        _userManager = userManager;
     }
 
     // GET
@@ -57,5 +61,7 @@ public class CustomerController : Controller
         var items = await _customerService.loadAllMemberships();
         ViewBag.Memberships = items.Select(m=>new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
     }
+
+    
 
 }

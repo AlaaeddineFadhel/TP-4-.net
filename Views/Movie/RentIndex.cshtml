@@ -1,0 +1,20 @@
+@model IEnumerable<Rental>
+
+
+
+
+<table class="table">
+    <thead>
+    <th>Id</th>
+    <th>Temps de location</th>
+    </thead>
+    <tbody>
+    @foreach (var rental in Model)
+    {
+        <tr>
+            <td>@rental.Id</td>
+            <td>@rental.RentedAt</td>
+        </tr>
+    }
+    </tbody>
+</table>
