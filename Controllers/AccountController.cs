@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TP1.Models;
 using TP1.VM;
 
 namespace TP1.Controllers;
+[AllowAnonymous]
 public class AccountController : Controller
 {
     private readonly UserManager<AppUser> _users;
@@ -27,7 +29,7 @@ public class AccountController : Controller
 
         if (result.Succeeded)
         {
-            await _users.AddToRoleAsync(user, "Client");
+            await _users.AddToRoleAsync(user, "Customer");
             await _signIn.SignInAsync(user, isPersistent: false);
             return RedirectToAction("Index", "Home");
         }

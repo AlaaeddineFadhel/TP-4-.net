@@ -1,0 +1,28 @@
+@{
+    ViewBag.Title = "Admin";
+    
+}
+@model IEnumerable<AppUser>
+
+
+
+
+<table class="table">
+    <thead>
+    <th>
+        Email
+    </th>
+    <th>
+        Ville
+    </th>
+    </thead>
+    <tbody>
+    @foreach (var user in Model)
+    {
+        <tr>
+            <td>@user.Email</td>
+            <td>@user.City</td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -11,7 +11,7 @@ using TP1.VM;
 
 namespace TP1.Controllers;
 
-[Authorize]
+
 public class MovieController : Controller
 {
     
@@ -31,7 +31,7 @@ public class MovieController : Controller
     }
 
 
-
+    [AllowAnonymous]
     [Route("/movies")]
     public async Task<IActionResult> Index(
         bool next = false,
@@ -56,7 +56,7 @@ public class MovieController : Controller
 
         return View(movies);
     }
-
+    [AllowAnonymous]
     [Route("/movies/{id:int}")]
     public async Task<IActionResult> Details(int id)
     {
@@ -74,7 +74,7 @@ public class MovieController : Controller
 
         return View(transmitted);
     }
-
+    [Authorize(Roles = "Admin")]
     [Route("/movies/create")]
     [HttpGet]
     public async Task<IActionResult> Create()
@@ -87,7 +87,7 @@ public class MovieController : Controller
 
         return View();
     }
-
+    [Authorize(Roles = "Admin")]
     [Route("/movies/create")]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -109,7 +109,7 @@ public class MovieController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-
+    [Authorize(Roles = "Admin")]
     [HttpGet("/movies/edit/{id:int}")]
     public async Task<IActionResult> Edit(int id)
     {
@@ -128,7 +128,8 @@ public class MovieController : Controller
             
         return View(movie);
     }
-
+    
+    [Authorize(Roles = "Admin")]
     [HttpPost("/movies/edit/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Movie movie)
@@ -161,7 +162,8 @@ public class MovieController : Controller
         return View(movie);
 
     }
-
+    
+    [Authorize(Roles = "Admin")]
     [HttpPost("/movies/delete/{id:int}")]
     [ValidateAntiForgeryToken]
 
@@ -180,6 +182,7 @@ public class MovieController : Controller
         return RedirectToAction(nameof(Index));
     }
     
+    [Authorize(Roles = "Admin")]
     [AutoValidateAntiforgeryToken]
     [HttpPost("/movies/rent/{id:int}")]
     public async Task<IActionResult> Rent(int id)
@@ -207,7 +210,7 @@ public class MovieController : Controller
     }
 
 
-
+    [Authorize]
     [HttpGet("/movies/rate/{id:int}")]
     public async Task<IActionResult> Rate(int id)
     {
@@ -222,7 +225,8 @@ public class MovieController : Controller
             MovieId = movie.Id
         });
     }
-
+    
+    [Authorize]
     [AutoValidateAntiforgeryToken]
     [HttpPost("/movies/rate/{id:int}")]
     public async Task<IActionResult> Rate(int id,[Bind(nameof(Review.Rating), nameof(Review.Comment), nameof(Review.Spoiler))] Review review, string? TagsInput)

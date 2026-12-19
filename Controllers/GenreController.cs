@@ -21,12 +21,14 @@ public class GenreController : Controller
         _movieService = movieService;
     }
     
-
+    [AllowAnonymous]
     public async Task<ActionResult> Index()
     {
         var genres = await _genreService.GetAllGenresAsync();
         return View(genres);
     }
+    
+    [AllowAnonymous]
     [Route("[controller]/[action]/{id}")]
     public async Task<IActionResult> Details(int id, int page = 0)
     {
@@ -47,11 +49,16 @@ public class GenreController : Controller
         ViewBag.PageCount = pageCount;
         return View(movies);
     }
+    
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public IActionResult Create()
     {
         return View();
     }
+    
+    
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Name")] Genre genre)
