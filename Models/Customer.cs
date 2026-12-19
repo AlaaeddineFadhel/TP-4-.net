@@ -12,4 +12,5 @@ public class Customer
     public int MembershipTypeId { get; set; }
     public MembershipType? MembershipType { get; set; }
     public ICollection<Rental> Rentals { get; set; } = new List<Rental>();
+    public string? UserId { get; set; }
 }
