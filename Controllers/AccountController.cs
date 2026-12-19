@@ -61,4 +61,6 @@ public class AccountController : Controller
         await _signIn.SignOutAsync();
         return RedirectToAction("Index", "Home");
     }
+    [HttpGet]
+    public IActionResult AccessDenied() => View();
 }

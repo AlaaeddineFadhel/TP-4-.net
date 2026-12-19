@@ -7460,7 +7460,7 @@
       "Microsoft.EntityFrameworkCore.SqlServer >= 10.0.16",
       "Microsoft.EntityFrameworkCore.Sqlite >= 10.0.15",
       "Microsoft.EntityFrameworkCore.Tools >= 10.0.16",
-      "Microsoft.VisualStudio.Web.CodeGeneration.Design >= 10.0.3",
+      "Microsoft.VisualStudio.Web.CodeGeneration.Design >= 10.0.*",
       "MongoDB.EntityFrameworkCore >= 10.0.5",
       "Swashbuckle.AspNetCore >= 11.0.1",
       "X.PagedList.Mvc.Core >= 10.6.0"
@@ -7544,7 +7544,7 @@
           },
           "Microsoft.VisualStudio.Web.CodeGeneration.Design": {
             "target": "Package",
-            "version": "[10.0.3, )"
+            "version": "[10.0.*, )"
           },
           "MongoDB.EntityFrameworkCore": {
             "target": "Package",
