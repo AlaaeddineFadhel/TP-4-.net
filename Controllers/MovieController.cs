@@ -266,6 +266,7 @@ public class MovieController : Controller
         TempData["Success"] = "Review Ajouté Avec succés !";
         return RedirectToAction(nameof(Details), new { id });
     }
+    [Authorize]
     [HttpGet("/Rent/MesLocations")]
     public async Task<IActionResult> RentIndex()
     {
