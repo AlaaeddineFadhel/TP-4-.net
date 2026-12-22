@@ -1,19 +1,6 @@
 
 @model Review
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show
-                position-fixed top-0 end-0 m-3"
-         role="alert"
-         style="z-index: 9999;">
 
-        @TempData["Error"]
-
-        <button type="button" class="btn-close"
-                data-bs-dismiss="alert">
-        </button>
-    </div>
-}
 <div class="container mt-5">
     <div class="card shadow-sm mx-auto" style="max-width: 650px;">
         <div class="card-header bg-primary text-white">
